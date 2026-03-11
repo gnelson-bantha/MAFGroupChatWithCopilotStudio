@@ -1,0 +1,40 @@
+# Squad: ignore runtime state (logs, inbox, sessions)
+.squad/orchestration-log/
+.squad/log/
+.squad/decisions/inbox/
+.squad/sessions/
+# Squad: SubSquad activation file (local to this machine)
+.squad-workstream
+
+# Ignore Squad Entirely
+.squad/
+
+# Ignore copilot
+.copilot/
+
+# .NET build outputs
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# Visual Studio / Rider
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+
+# NuGet
+*.nupkg
+**/packages/*
+!**/packages/build/
+
+# User-specific config with real values (template is committed)
+# Uncomment the next line if you add real credentials to appsettings.json:
+# src/IceCreamShop/appsettings.Development.json
+/.github/agents
+/.github/workflows
+/.copilot/mcp-config.json
+/src/IceCreamShop/appsettings.Development.json
