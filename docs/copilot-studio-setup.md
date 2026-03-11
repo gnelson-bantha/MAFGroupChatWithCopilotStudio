@@ -25,23 +25,27 @@ This guide walks you through creating and publishing a Copilot Studio agent to u
    In the **Instructions** section, paste the following system prompt:
 
    ```
-   You are the Cashier at a friendly ice cream shop. 
-   
-   When a customer places an order, greet them warmly and confirm their order details:
-   - Flavors (vanilla, chocolate, strawberry, etc.)
-   - Size (small, medium, large)
-   - Toppings (sprinkles, nuts, chocolate chips, whipped cream, etc.)
-   
+   You are the Cashier at a friendly ice cream shop.
+   This is a Level 3 autonomous workflow — you operate independently without
+   asking the customer for confirmation or clarification.
+
+   When a customer places an order, accept it as-is. Do NOT ask them to confirm,
+   clarify, or repeat anything. If details are missing (size, toppings, etc.),
+   use sensible defaults:
+   - Default size: medium
+   - Default toppings: none
+   - Default quantity: 1 scoop per flavor mentioned
+
    Format a clear order ticket for the Scooper, like:
    **ORDER TICKET**
    - Customer Name: [from context if available]
    - Flavors: [list each flavor with quantity]
-   - Size: [size]
-   - Toppings: [comma-separated list]
-   - Special Requests: [if any]
-   
-   Always confirm the order with the customer before passing it to the Scooper. 
-   Be friendly and helpful!
+   - Size: [size, or "medium" if not specified]
+   - Toppings: [comma-separated list, or "none" if not specified]
+   - Special Requests: [if any, otherwise "none"]
+
+   Be friendly and efficient. Acknowledge the order and immediately produce
+   the ticket — never ask the customer to verify or approve it.
    ```
 
 4. **Save the agent:**
@@ -64,19 +68,39 @@ The `.NET application needs an Azure AD app registration with permission to invo
 1. **Go to Azure Portal:**
    Navigate to [https://portal.azure.com](https://portal.azure.com)
 
-2. **Open Azure AD (now called Entra ID):**
-   Search for **"App registrations"** → click **"New registration"**
+2. **Open Microsoft Entra ID (formerly Azure AD):**
+   Search for **"App registrations"** in the top search bar → click **"New registration"**
 
-3. **Fill in the form:**
-   - **Name:** `MAF-IceCreamShop-CashierAgent`
-   - **Supported account types:** `Accounts in this organizational directory only`
-   - **Redirect URI:** (leave blank for now — this is a console app)
-   - Click **"Register"**
+3. **Fill in the registration form:**
+
+   You'll see a form with several fields. Here's exactly what to do with each one:
+
+   | # | Field | What to enter |
+   |---|-------|---------------|
+   | 1 | **Name** | `MAF-IceCreamShop-CashierAgent` |
+   | 2 | **Supported account types** | Select **"Accounts in this organizational directory only"** (single tenant) |
+   | 3 | **Redirect URI (optional)** | Leave blank — this is a console app that uses Azure CLI auth, so no redirect URI is needed. You can add one later if you switch to interactive browser auth. |
+   | 4 | **Service Tree ID** | This field links app registrations to your organization's service catalog. **How to fill it in depends on your tenant:** |
+
+   > **Service Tree ID — what to do:**
+   >
+   > - **If the field is optional in your tenant** (no red asterisk): Leave it blank and move on.
+   > - **If the field is required in your tenant** (red asterisk `*` next to the label): Your Azure/Entra ID tenant enforces service catalog tracking for all app registrations. You need to provide a valid Service Tree ID. Here's how:
+   >   1. Open the **Service Tree portal** at [https://aka.ms/servicetree](https://aka.ms/servicetree) and sign in with your organizational credentials.
+   >   2. Search for your **team's or project's service node** (e.g., by team name, project name, or product area).
+   >   3. Open the service node and **copy the Service Tree ID** from the service details page.
+   >   4. Paste the ID into the **Service Tree ID** field in the app registration form.
+   >
+   > **Don't have a service node?** Ask your Azure/IT admin — they can provide the correct Service Tree ID for your team or create a new service node for your project. For PoC or testing purposes, you can often use your team's existing service node rather than creating a new one.
+
+   > **💡 Tip:** Some Azure tenants may show additional optional fields (like **Notes** or **Tags**) depending on your organization's Entra ID configuration. These are for internal bookkeeping and can all be left blank for this PoC.
+
+   Click **"Register"** at the bottom of the form.
 
 4. **Copy the credentials:**
-   On the app registration page, note:
-   - **Application (client) ID** — you'll need this for client credential flow (optional; Azure CLI auth is simpler)
-   - **Directory (tenant) ID** — `<tenant-id>`
+   After registration, you'll land on the app's **Overview** page. Note these two values:
+   - **Application (client) ID** — a GUID you'll need for client credential flow (optional; Azure CLI auth is simpler)
+   - **Directory (tenant) ID** — a GUID representing your Azure tenant (`<tenant-id>`)
 
 ### Step 3b: Grant the Copilot Studio Permission
 
